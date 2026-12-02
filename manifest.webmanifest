@@ -1,0 +1,16 @@
+{
+  "name": "2026年12月 バドミントン練習カレンダー｜古谷莉歩",
+  "short_name": "12月練習カレンダー",
+  "description": "古谷莉歩さんの2026年12月バドミントン練習・大会カレンダー（全23回・21日）",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2a52",
+  "theme_color": "#0b2a52",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

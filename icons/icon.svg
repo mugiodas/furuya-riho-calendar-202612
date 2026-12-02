@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0b2a52"/>
+  <g stroke="#ffffff" stroke-width="15" stroke-linecap="round">
+    <line x1="176" y1="118" x2="238" y2="292"/>
+    <line x1="218" y1="106" x2="250" y2="292"/>
+    <line x1="262" y1="102" x2="262" y2="292"/>
+    <line x1="306" y1="106" x2="274" y2="292"/>
+    <line x1="348" y1="118" x2="286" y2="292"/>
+  </g>
+  <line x1="162" y1="112" x2="362" y2="112" stroke="#ffd94d" stroke-width="17" stroke-linecap="round"/>
+  <path d="M206 292 h112 v26 a56 44 0 0 1 -112 0 z" fill="#ffffff"/>
+  <rect x="206" y="318" width="112" height="13" fill="#d92b3a"/>
+  <text x="256" y="446" text-anchor="middle" font-family="sans-serif" font-size="57" font-weight="700" fill="#ffd94d" letter-spacing="7">DEC 2026</text>
+</svg>
