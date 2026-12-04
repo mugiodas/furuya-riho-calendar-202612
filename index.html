@@ -98,6 +98,28 @@ nav button{flex:1;background:none;border:none;padding:7px 0 6px;font-size:10.5px
 nav button .ni{display:block;font-size:19px;font-weight:900;line-height:1.25}
 nav button.on{color:var(--blue)}
 nav button.on .ni{transform:scale(1.15)}
+
+/* edit feature */
+.editbtn{margin-left:auto;flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--blue);background:#eaf2ff;border:1.2px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.editbtn:active{background:#d7e6ff}
+.keyline{margin-top:5px;font-size:13px;font-weight:700;color:var(--ink)}
+.keybadge{display:inline-block;background:#111318;color:#ffd94d;font-size:10.5px;font-weight:900;border-radius:5px;padding:1.5px 6px;margin-right:5px;letter-spacing:.5px}
+.memoline{margin-top:3px;font-size:12.5px;color:var(--mut);white-space:pre-wrap}
+.keymark{display:inline-block;background:#111318;color:#ffd94d;font-size:8.5px;font-weight:900;border-radius:4px;padding:.5px 3px;margin-left:2px;vertical-align:2px}
+.modal{position:fixed;inset:0;background:rgba(10,16,28,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.mbox{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.mtitle{font-size:16.5px;font-weight:900}
+.msub{font-size:12.5px;color:var(--mut);font-weight:700;margin:2px 0 10px}
+.fld{display:block;margin-top:10px}
+.fld span{display:block;font-size:12px;font-weight:800;color:var(--mut);margin-bottom:4px}
+.fld input,.fld textarea{width:100%;font-size:15.5px;font-family:inherit;padding:10px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fbfcfe;color:var(--ink)}
+.fld input:focus,.fld textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.mbtns{display:flex;gap:8px;margin-top:16px}
+.mbtn{flex:1;font-size:14.5px;font-weight:800;padding:11px 0;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.mbtn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.mbtn.danger{color:var(--red);border-color:#f3c2c7;background:#fff7f7;flex:.72}
+.mnote{margin-top:11px;font-size:11px;color:var(--mut);line-height:1.5}
 </style>
 </head>
 <body>
@@ -193,6 +215,13 @@ const EVENTS = [
   {d:30, v:"jieitai",     s:"13:00", e:"17:00", note:"全体練習・大掃除", sp:"大掃除", zentai:true}
 ];
 const DOW = ["日","月","火","水","木","金","土"];
+EVENTS.forEach((e,i)=>{ e.id = "e"+i; });
+const EKEY = "riho-cal-edits-v1";
+let EDITS = {};
+try{ EDITS = JSON.parse(localStorage.getItem(EKEY) || "{}") || {}; }catch(err){ EDITS = {}; }
+function saveEdits(){ try{ localStorage.setItem(EKEY, JSON.stringify(EDITS)); }catch(err){} }
+function editOf(ev){ return EDITS[ev.id] || {}; }
+function esc(t){ return String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function dowOf(d){ return new Date(2026,11,d).getDay(); }
 function dur(ev){
   if(!ev.s) return null;
@@ -218,6 +247,9 @@ function card(ev, showDate=true){
   const time = ev.s? `${ev.s}～${ev.e}` : "大会（時間は区分表に記載なし）";
   const note = ev.note? `<span class="note${ev.sp?' dark':''}">${ev.sp? ev.sp+"｜":""}${ev.note}</span>` : (ev.sp? `<span class="note dark">${ev.sp}</span>`:"");
   const dTxt = durTxt(ev);
+  const ed = editOf(ev);
+  const keyLine = ed.key? `<div class="keyline"><span class="keybadge">鍵当番</span>${esc(ed.key)}</div>` : "";
+  const memoLine = ed.memo? `<div class="memoline">${esc(ed.memo)}</div>` : "";
   return `<div class="ev" style="border-left-color:${V.color}">
     <div class="ic" style="background:${V.color}">${V.ini}</div>
     <div class="body">
@@ -225,7 +257,9 @@ function card(ev, showDate=true){
       <div class="venue">${V.name}${c? " "+c : ""}</div>
       <div class="time">${time}${dTxt? ` <span class="dur">（${dTxt}）</span>`:""}</div>
       ${note}
-    </div></div>`;
+      ${keyLine}
+      ${memoLine}
+    </div><button class="editbtn" data-edit="${ev.id}">編集</button></div>`;
 }
 function byDay(d){ return EVENTS.filter(e=>e.d===d); }
 
@@ -265,7 +299,7 @@ document.getElementById("totalHours").textContent = (totalMin/60)+"時間";
     const w=dowOf(d), evs=byDay(d);
     const icons=evs.map(e=>`<span class="mini" style="background:${VENUES[e.v].color}">${VENUES[e.v].ini}</span>`).join("");
     html+=`<div class="mcell${w===0?" sun":w===6?" sat":""}${evs.length?" has":""}" data-day="${d}">
-      <div class="dn">${d}</div><div class="dots">${icons||""}</div>
+      <div class="dn">${d}</div><div class="dots">${icons||""}${evs.some(e=>editOf(e).key)? '<span class="keymark">鍵</span>':""}</div>
       ${evs.length? `<div class="cnt">${evs.length}件</div>`:""}</div>`;
   }
   // 翌月1,2
@@ -385,6 +419,42 @@ let curWeek=0;
   document.getElementById("typeBody").innerHTML=html;
 })();
 
+/* edit modal */
+let curEditId = null;
+const editModal = document.getElementById("editModal");
+function openEdit(id){
+  const ev = EVENTS.find(x=>x.id===id); if(!ev) return;
+  curEditId = id;
+  const ed = editOf(ev), V = VENUES[ev.v], c = courtsOf(ev);
+  document.getElementById("editSub").textContent =
+    `12月${ev.d}日（${DOW[dowOf(ev.d)]}） ${V.name}${c? " "+c : ""}｜${ev.s? ev.s+"～"+ev.e : "大会"}`;
+  document.getElementById("editKey").value = ed.key || "";
+  document.getElementById("editMemo").value = ed.memo || "";
+  document.getElementById("editDelete").style.visibility = (ed.key || ed.memo)? "visible" : "hidden";
+  editModal.hidden = false;
+}
+function closeEdit(){ editModal.hidden = true; curEditId = null; }
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-edit]");
+  if(b) openEdit(b.dataset.edit);
+});
+document.getElementById("editCancel").addEventListener("click", closeEdit);
+editModal.addEventListener("click", e=>{ if(e.target===editModal) closeEdit(); });
+document.getElementById("editSave").addEventListener("click", ()=>{
+  if(!curEditId) return;
+  const key = document.getElementById("editKey").value.trim();
+  const memo = document.getElementById("editMemo").value.trim();
+  if(key || memo) EDITS[curEditId] = {key:key, memo:memo}; else delete EDITS[curEditId];
+  saveEdits();
+  location.reload();
+});
+document.getElementById("editDelete").addEventListener("click", ()=>{
+  if(!curEditId) return;
+  delete EDITS[curEditId];
+  saveEdits();
+  location.reload();
+});
+
 /* tabs */
 document.getElementById("tabbar").addEventListener("click",e=>{
   const b=e.target.closest("button[data-v]"); if(!b) return;
@@ -394,6 +464,20 @@ document.getElementById("tabbar").addEventListener("click",e=>{
 });
 </script>
 
+<div id="editModal" class="modal" hidden>
+  <div class="mbox">
+    <div class="mtitle">予定を編集</div>
+    <div class="msub" id="editSub"></div>
+    <label class="fld"><span>鍵当番</span><input id="editKey" type="text" placeholder="例：古谷" autocomplete="off"></label>
+    <label class="fld"><span>メモ</span><textarea id="editMemo" rows="3" placeholder="持ち物・連絡事項など"></textarea></label>
+    <div class="mbtns">
+      <button id="editDelete" class="mbtn danger">消す</button>
+      <button id="editCancel" class="mbtn">やめる</button>
+      <button id="editSave" class="mbtn primary">保存</button>
+    </div>
+    <div class="mnote">編集はこの端末の中だけに保存されます（他の人の画面には反映されません）。鍵当番が決まったら、ここに入れてください。</div>
+  </div>
+</div>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
