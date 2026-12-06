@@ -69,7 +69,7 @@ h2.sec small{font-size:11px;color:var(--mut);font-weight:700}
 .wnav button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:800;cursor:pointer}
 .wnav button:active{background:#eaf2ff}
 /* event card */
-.ev{background:var(--card);border:1.2px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.ev{cursor:pointer;background:var(--card);border:1.2px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
 .ev .ic{font-size:17px;font-weight:900;color:#fff;line-height:1;flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef2f8}
 .ev .body{flex:1;min-width:0}
 .ev .when{font-size:12px;font-weight:800;color:var(--mut)}
@@ -105,6 +105,11 @@ nav button.on .ni{transform:scale(1.15)}
 .keyline{margin-top:5px;font-size:13px;font-weight:700;color:var(--ink)}
 .keybadge{display:inline-block;background:#111318;color:#ffd94d;font-size:10.5px;font-weight:900;border-radius:5px;padding:1.5px 6px;margin-right:5px;letter-spacing:.5px}
 .memoline{margin-top:3px;font-size:12.5px;color:var(--mut);white-space:pre-wrap}
+.memline{margin-top:5px;font-size:12px;font-weight:800;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:13.5px;font-weight:700;background:#eef2f8;border:1.2px solid var(--line);border-radius:999px;padding:5px 11px}
+.chip.me{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:900}
+.memempty{font-size:13.5px;color:var(--mut);font-weight:700;line-height:1.7}
 .keymark{display:inline-block;background:#111318;color:#ffd94d;font-size:8.5px;font-weight:900;border-radius:4px;padding:.5px 3px;margin-left:2px;vertical-align:2px}
 .modal{position:fixed;inset:0;background:rgba(10,16,28,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .modal[hidden]{display:none}
@@ -192,6 +197,16 @@ nav button.on .ni{transform:scale(1.15)}
     <div class="mnote">編集はこの端末の中だけに保存されます（他の人の画面には反映されません）。鍵当番が決まったら、ここに入れてください。</div>
   </div>
 </div>
+<div id="memModal" class="modal" hidden>
+  <div class="mbox">
+    <div class="mtitle" id="memTitle">参加者</div>
+    <div class="msub" id="memSub"></div>
+    <div id="memBody"></div>
+    <div class="mbtns">
+      <button id="memClose" class="mbtn primary">閉じる</button>
+    </div>
+  </div>
+</div>
 <script>
 const VENUES = {
   karasakiSho:{name:"唐崎小学校", courts:"③", ini:"唐", color:"#0b4ea2", desc:"唐（青）＝唐崎小学校。火曜夜と土曜の練習"},
@@ -208,24 +223,24 @@ const EVENTS = [
   {d:2,  v:"ogaki",       s:"18:30", e:"21:00"},
   {d:4,  v:"karasakiChu", s:"18:30", e:"21:00", note:"金曜練習"},
   {d:5,  v:"karasakiSho", s:"13:00", e:"18:00", note:"小学生・幼児 全体練習", zentai:true},
-  {d:6,  v:"ojiyama",     s:null,    e:null,    note:"スポ少交流大会", sp:"大会"},
-  {d:8,  v:"karasakiSho", s:"19:00", e:"21:00"},
+  {d:6,  v:"ojiyama",     s:null,    e:null,    note:"スポ少交流大会", sp:"大会", members:["野々垣沙環","木下麗翔","拾井陽向","小林鈴空","伊賀上藍","西川一燈","大谷珠鳳","島田虹奈","古谷莉歩","春田菜花","伊賀上華","三谷栞瑳","作島瑛太","春本一華","西川桃","島田琉空"]},
+  {d:8,  v:"karasakiSho", s:"19:00", e:"21:00", members:["香西信ノ輔","小林鈴空","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空"]},
   {d:9,  v:"ogaki",       s:"18:30", e:"21:00", note:"小学生・幼児 全体練習", zentai:true},
   {d:11, v:"karasakiChu", s:"18:30", e:"21:00", note:"金曜練習"},
-  {d:12, v:"jieitai",     s:"13:00", e:"18:00", note:"黒の組織カラーの日"},
-  {d:13, v:"karasakiSho", s:"13:00", e:"17:00"},
-  {d:15, v:"karasakiSho", s:"19:00", e:"21:00"},
+  {d:12, v:"jieitai",     s:"13:00", e:"18:00", note:"黒の組織カラーの日", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空","西川藍"]},
+  {d:13, v:"karasakiSho", s:"13:00", e:"17:00", members:["野々垣幸優","木下麗翔","拾井陽向","香西信ノ輔","岸上暖杏","島田虹奈","古谷莉歩","春田菜花","岸上楓向","三谷栞瑳","作島瑛太","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空","春田桃月","岸上桜梛","飯田大地","西川藍"]},
+  {d:15, v:"karasakiSho", s:"19:00", e:"21:00", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空"]},
   {d:16, v:"ogaki",       s:"18:30", e:"21:00", note:"小学生・幼児 全体練習", zentai:true},
   {d:18, v:"karasakiChu", s:"18:30", e:"21:00", note:"金曜練習"},
-  {d:19, v:"karasakiSho", s:"13:00", e:"17:00"},
+  {d:19, v:"karasakiSho", s:"13:00", e:"17:00", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春本一華","高阪遥夏","香西春瑠"]},
   {d:20, v:"shinasahi",   s:"8:30",  e:"16:30", note:"全体練習・全小壮行会", sp:"壮行会", zentai:true},
-  {d:22, v:"karasakiSho", s:"19:00", e:"21:00"},
+  {d:22, v:"karasakiSho", s:"19:00", e:"21:00", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空"]},
   {d:23, v:"ogaki",       s:"18:30", e:"21:00", note:"小学生・幼児 全体練習", zentai:true},
   {d:25, v:"karasakiChu", s:"18:30", e:"21:00", note:"金曜練習"},
-  {d:26, v:"wani",        s:"9:00",  e:"12:00", courts:"③"},
+  {d:26, v:"wani",        s:"9:00",  e:"12:00", courts:"③", members:["野々垣沙環","香西信ノ輔","小林鈴空","春本凛","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空","西川藍"]},
   {d:26, v:"wani",        s:"13:00", e:"17:00", courts:"⑥", note:"小学生・幼児 全体練習", zentai:true},
   {d:27, v:"shinasahi",   s:"8:30",  e:"16:30", note:"小学生・幼児 全体練習", zentai:true},
-  {d:30, v:"jieitai",     s:"9:00",  e:"13:00"},
+  {d:30, v:"jieitai",     s:"9:00",  e:"13:00", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","西岡大翔","上坂拓実","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空"]},
   {d:30, v:"jieitai",     s:"13:00", e:"17:00", note:"全体練習・大掃除", sp:"大掃除", zentai:true}
 ];
 const DOW = ["日","月","火","水","木","金","土"];
@@ -264,7 +279,8 @@ function card(ev, showDate=true){
   const ed = editOf(ev);
   const keyLine = ed.key? `<div class="keyline"><span class="keybadge">鍵当番</span>${esc(ed.key)}</div>` : "";
   const memoLine = ed.memo? `<div class="memoline">${esc(ed.memo)}</div>` : "";
-  return `<div class="ev" style="border-left-color:${V.color}">
+  const memLine = ev.members? `<div class="memline">参加者 ${ev.members.length}名 ›</div>` : "";
+  return `<div class="ev" data-ev="${ev.id}" style="border-left-color:${V.color}">
     <div class="ic" style="background:${V.color}">${V.ini}</div>
     <div class="body">
       <div class="when">${when}</div>
@@ -273,6 +289,7 @@ function card(ev, showDate=true){
       ${note}
       ${keyLine}
       ${memoLine}
+      ${memLine}
     </div><button class="editbtn" data-edit="${ev.id}">編集</button></div>`;
 }
 function byDay(d){ return EVENTS.filter(e=>e.d===d); }
@@ -468,6 +485,36 @@ document.getElementById("editDelete").addEventListener("click", ()=>{
   saveEdits();
   location.reload();
 });
+
+/* members modal */
+const memModal = document.getElementById("memModal");
+function openMembers(id){
+  const ev = EVENTS.find(x=>x.id===id); if(!ev) return;
+  const V = VENUES[ev.v], c = courtsOf(ev);
+  document.getElementById("memSub").textContent =
+    `12月${ev.d}日（${DOW[dowOf(ev.d)]}） ${V.name}${c? " "+c : ""}｜${ev.s? ev.s+"～"+ev.e : "スポ少交流大会"}`;
+  const body = document.getElementById("memBody");
+  if(ev.members){
+    document.getElementById("memTitle").textContent = `参加者 ${ev.members.length}名`;
+    body.innerHTML = `<div class="chips">` + ev.members.map(n=>
+      `<span class="chip${n==="古谷莉歩"?" me":""}">${n}</span>`).join("") + `</div>`;
+  } else if(ev.zentai){
+    document.getElementById("memTitle").textContent = "参加者";
+    body.innerHTML = `<div class="memempty">小学生・幼児の全体練習です。<br>区分表に名簿の記載はありません。</div>`;
+  } else {
+    document.getElementById("memTitle").textContent = "参加者";
+    body.innerHTML = `<div class="memempty">参加者の情報がありません。<br>区分表に載っていない練習です。</div>`;
+  }
+  memModal.hidden = false;
+}
+function closeMembers(){ memModal.hidden = true; }
+document.addEventListener("click", e=>{
+  if(e.target.closest("[data-edit]")) return;
+  const cardEl = e.target.closest(".ev[data-ev]");
+  if(cardEl) openMembers(cardEl.dataset.ev);
+});
+document.getElementById("memClose").addEventListener("click", closeMembers);
+memModal.addEventListener("click", e=>{ if(e.target===memModal) closeMembers(); });
 
 /* tabs */
 document.getElementById("tabbar").addEventListener("click",e=>{
