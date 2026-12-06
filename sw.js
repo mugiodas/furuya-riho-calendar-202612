@@ -1,4 +1,4 @@
-const CACHE = 'riho-cal-202612-v3';
+const CACHE = 'riho-cal-202612-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

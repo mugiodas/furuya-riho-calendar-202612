@@ -178,6 +178,20 @@ nav button.on .ni{transform:scale(1.15)}
   <button data-v="v-type"><span class="ni">類</span>種類</button>
 </nav>
 
+<div id="editModal" class="modal" hidden>
+  <div class="mbox">
+    <div class="mtitle">予定を編集</div>
+    <div class="msub" id="editSub"></div>
+    <label class="fld"><span>鍵当番</span><input id="editKey" type="text" placeholder="例：古谷" autocomplete="off"></label>
+    <label class="fld"><span>メモ</span><textarea id="editMemo" rows="3" placeholder="持ち物・連絡事項など"></textarea></label>
+    <div class="mbtns">
+      <button id="editDelete" class="mbtn danger">消す</button>
+      <button id="editCancel" class="mbtn">やめる</button>
+      <button id="editSave" class="mbtn primary">保存</button>
+    </div>
+    <div class="mnote">編集はこの端末の中だけに保存されます（他の人の画面には反映されません）。鍵当番が決まったら、ここに入れてください。</div>
+  </div>
+</div>
 <script>
 const VENUES = {
   karasakiSho:{name:"唐崎小学校", courts:"③", ini:"唐", color:"#0b4ea2", desc:"唐（青）＝唐崎小学校。火曜夜と土曜の練習"},
@@ -464,20 +478,6 @@ document.getElementById("tabbar").addEventListener("click",e=>{
 });
 </script>
 
-<div id="editModal" class="modal" hidden>
-  <div class="mbox">
-    <div class="mtitle">予定を編集</div>
-    <div class="msub" id="editSub"></div>
-    <label class="fld"><span>鍵当番</span><input id="editKey" type="text" placeholder="例：古谷" autocomplete="off"></label>
-    <label class="fld"><span>メモ</span><textarea id="editMemo" rows="3" placeholder="持ち物・連絡事項など"></textarea></label>
-    <div class="mbtns">
-      <button id="editDelete" class="mbtn danger">消す</button>
-      <button id="editCancel" class="mbtn">やめる</button>
-      <button id="editSave" class="mbtn primary">保存</button>
-    </div>
-    <div class="mnote">編集はこの端末の中だけに保存されます（他の人の画面には反映されません）。鍵当番が決まったら、ここに入れてください。</div>
-  </div>
-</div>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
