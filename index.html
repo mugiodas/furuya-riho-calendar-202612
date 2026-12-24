@@ -111,6 +111,10 @@ nav button.on .ni{transform:scale(1.15)}
 .keybadge{display:inline-block;background:#111318;color:#ffd94d;font-size:10.5px;font-weight:900;border-radius:5px;padding:1.5px 6px;margin-right:5px;letter-spacing:.5px}
 .memoline{margin-top:3px;font-size:12.5px;color:var(--mut);white-space:pre-wrap}
 .memline{margin-top:5px;font-size:13.5px;font-weight:800;color:var(--blue)}
+.coachline{margin-top:4px;font-size:12.5px;font-weight:700;color:var(--mut);line-height:1.55}
+.coachline b{color:var(--ink)}
+.coachsheet{font-size:13.5px;font-weight:700;color:var(--mut);line-height:1.6;margin-bottom:10px}
+.coachsheet b{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{font-size:13.5px;font-weight:700;background:#eef2f8;border:1.2px solid var(--line);border-radius:999px;padding:5px 11px}
 .chip.me{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:900}
@@ -242,11 +246,11 @@ const EVENTS = [
   {d:22, v:"karasakiSho", s:"19:00", e:"21:00", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空"]},
   {d:23, v:"ogaki",       s:"18:30", e:"21:00", note:"小学生・幼児 全体練習", zentai:true},
   {d:25, v:"karasakiChu", s:"18:30", e:"21:00", note:"金曜練習"},
-  {d:26, v:"wani",        s:"9:00",  e:"12:00", courts:"③", members:["野々垣沙環","香西信ノ輔","小林鈴空","春本凛","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空","西川藍"]},
-  {d:26, v:"wani",        s:"13:00", e:"17:00", courts:"⑥", note:"小学生・幼児 全体練習", zentai:true},
-  {d:27, v:"jieitai",     s:"13:00", e:"18:00", note:"小学生・幼児 全体練習", zentai:true},
-  {d:30, v:"jieitai",     s:"9:00",  e:"13:00", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","西岡大翔","上坂拓実","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空"]},
-  {d:30, v:"jieitai",     s:"13:00", e:"17:00", note:"全体練習・大掃除", sp:"大掃除", zentai:true}
+  {d:26, v:"wani",        s:"9:00",  e:"12:00", courts:"③", coaches:"辻コーチ・春本母サブコーチ", members:["野々垣沙環","香西信ノ輔","小林鈴空","春本凛","岸上暖杏","辻琉希","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空","西川藍"]},
+  {d:26, v:"wani",        s:"13:00", e:"17:00", courts:"⑥", note:"小学生・幼児 全体練習", zentai:true, coaches:"上坂コーチ🔺・辻コーチ・春本父サブコーチ（遅れて）・春本母サブコーチ"},
+  {d:27, v:"jieitai",     s:"13:00", e:"18:00", note:"小学生・幼児 全体練習", zentai:true, coaches:"春本父サブコーチ（〜14時）・春本母サブコーチ"},
+  {d:30, v:"jieitai",     s:"9:00",  e:"13:00", coaches:"西原コーチ・門倉コーチ🔺・たけしコーチ・春本父サブコーチ・西川サブコーチ", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","西岡大翔","上坂拓実","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空"]},
+  {d:30, v:"jieitai",     s:"13:00", e:"17:00", note:"全体練習・大掃除", sp:"大掃除", zentai:true, coaches:"西原コーチ・門倉コーチ🔺・たけしコーチ・春本父サブコーチ・西川サブコーチ"}
 ];
 const DOW = ["日","月","火","水","木","金","土"];
 EVENTS.forEach((e,i)=>{ e.id = "e"+i; });
@@ -285,6 +289,7 @@ function card(ev, showDate=true){
   const keyLine = ed.key? `<div class="keyline"><span class="keybadge">鍵当番</span>${esc(ed.key)}</div>` : "";
   const memoLine = ed.memo? `<div class="memoline">${esc(ed.memo)}</div>` : "";
   const memLine = ev.members? `<div class="memline">参加者 ${ev.members.length}名 ›</div>` : "";
+  const coachLine = ev.coaches? `<div class="coachline"><b>指導</b> ${ev.coaches}</div>` : "";
   return `<div class="ev" data-ev="${ev.id}" style="border-left-color:${V.color}">
     <div class="ic" style="background:${V.color}">${V.ini}</div>
     <div class="body">
@@ -294,6 +299,7 @@ function card(ev, showDate=true){
       ${note}
       ${keyLine}
       ${memoLine}
+      ${coachLine}
       ${memLine}
     </div><button class="editbtn" data-edit="${ev.id}">編集</button></div>`;
 }
@@ -507,17 +513,18 @@ function openMembers(id){
   document.getElementById("memSub").textContent =
     `12月${ev.d}日（${DOW[dowOf(ev.d)]}） ${V.name}${c? " "+c : ""}｜${ev.s? ev.s+"～"+ev.e : "スポ少交流大会"}`;
   const body = document.getElementById("memBody");
+  const coachHtml = ev.coaches? `<div class="coachsheet"><b>指導</b> ${ev.coaches}</div>` : "";
   if(ev.members){
     document.getElementById("memTitle").textContent = `参加者 ${ev.members.length}名`;
     const sorted = [...ev.members].sort((a,b)=> (a==="古谷莉歩"?-1:0) - (b==="古谷莉歩"?-1:0));
-    body.innerHTML = `<div class="chips">` + sorted.map(n=>
+    body.innerHTML = coachHtml + `<div class="chips">` + sorted.map(n=>
       `<span class="chip${n==="古谷莉歩"?" me":""}">${n}</span>`).join("") + `</div>`;
   } else if(ev.zentai){
     document.getElementById("memTitle").textContent = "参加者";
-    body.innerHTML = `<div class="memempty">小学生・幼児の全体練習です。<br>区分表に名簿の記載はありません。</div>`;
+    body.innerHTML = coachHtml + `<div class="memempty">小学生・幼児の全体練習です。<br>区分表に名簿の記載はありません。</div>`;
   } else {
     document.getElementById("memTitle").textContent = "参加者";
-    body.innerHTML = `<div class="memempty">参加者の情報がありません。<br>区分表に載っていない練習です。</div>`;
+    body.innerHTML = coachHtml + `<div class="memempty">参加者の情報がありません。<br>区分表に載っていない練習です。</div>`;
   }
   memModal.hidden = false;
 }
