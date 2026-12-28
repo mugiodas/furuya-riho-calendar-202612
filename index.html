@@ -119,6 +119,11 @@ nav button.on .ni{transform:scale(1.15)}
 .chip{font-size:13.5px;font-weight:700;background:#eef2f8;border:1.2px solid var(--line);border-radius:999px;padding:5px 11px}
 .chip.me{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:900}
 .memempty{font-size:13.5px;color:var(--mut);font-weight:700;line-height:1.7}
+.ev.excluded{cursor:default;background:#f2f4f8;border-style:dashed;border-left-color:#9aa7ba;color:var(--mut)}
+.ev.excluded .ic{background:#9aa7ba}
+.ev.excluded .venue{color:var(--mut)}
+.ev .note.excluded{background:#e6ebf3;color:#5b6a82}
+.mini.excluded{background:#9aa7ba}
 .keymark{display:inline-block;background:#111318;color:#ffd94d;font-size:11px;font-weight:900;border-radius:4px;padding:1px 4px;margin-left:2px;vertical-align:2px}
 .modal{position:fixed;inset:0;background:rgba(10,16,28,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .modal[hidden]{display:none}
@@ -252,6 +257,10 @@ const EVENTS = [
   {d:30, v:"jieitai",     s:"9:00",  e:"13:00", coaches:"西原コーチ・門倉コーチ🔺・たけしコーチ・春本父サブコーチ・西川サブコーチ", members:["野々垣沙環","香西信ノ輔","小林鈴空","岸上暖杏","西岡大翔","上坂拓実","西川一燈","大谷珠鳳","高阪結夏","古谷莉歩","春田菜花","春本一華","高阪遥夏","西川桃","香西春瑠","島田琉空"]},
   {d:30, v:"jieitai",     s:"13:00", e:"17:00", note:"全体練習・大掃除", sp:"大掃除", zentai:true, coaches:"西原コーチ・門倉コーチ🔺・たけしコーチ・春本父サブコーチ・西川サブコーチ"}
 ];
+// 莉歩が対象外で参加しない練習（回数・合計時間・次の予定には数えない）
+const EXCLUDED = [
+  {d:29, v:"jieitai", s:"18:00", e:"21:00", note:"莉歩は対象外・参加しません"}
+];
 const DOW = ["日","月","火","水","木","金","土"];
 EVENTS.forEach((e,i)=>{ e.id = "e"+i; });
 const EKEY = "riho-cal-edits-v1";
@@ -304,6 +313,19 @@ function card(ev, showDate=true){
     </div><button class="editbtn" data-edit="${ev.id}">編集</button></div>`;
 }
 function byDay(d){ return EVENTS.filter(e=>e.d===d); }
+function excludedByDay(d){ return EXCLUDED.filter(e=>e.d===d); }
+function excludedCard(ev, showDate=true){
+  const V=VENUES[ev.v], w=dowOf(ev.d);
+  const when = showDate? `12月${ev.d}日（${DOW[w]}）` : `${DOW[w]}曜日`;
+  return `<div class="ev excluded" style="border-left-color:#9aa7ba">
+    <div class="ic">${V.ini}</div>
+    <div class="body">
+      <div class="when">${when}</div>
+      <div class="venue">${V.name}</div>
+      <div class="time">${ev.s}～${ev.e}</div>
+      <span class="note excluded">${ev.note}</span>
+    </div></div>`;
+}
 
 /* total hours */
 const totalMin = EVENTS.reduce((a,e)=>a+(dur(e)||0),0);
@@ -345,10 +367,12 @@ document.getElementById("totalHours").textContent = (totalMin/60)+"時間";
   const todayD=(nowD.getFullYear()===2026 && nowD.getMonth()===11)? nowD.getDate() : -1;
   for(let d=1; d<=31; d++){
     const w=dowOf(d), evs=byDay(d);
-    const icons=evs.map(e=>`<span class="mini" style="background:${VENUES[e.v].color}">${VENUES[e.v].ini}</span>`).join("");
+    const exs=excludedByDay(d);
+    const icons=evs.map(e=>`<span class="mini" style="background:${VENUES[e.v].color}">${VENUES[e.v].ini}</span>`).join("")
+      + exs.map(e=>`<span class="mini excluded">${VENUES[e.v].ini}</span>`).join("");
     html+=`<div class="mcell${w===0?" sun":w===6?" sat":""}${evs.length?" has":""}${d===todayD?" today":""}" data-day="${d}">
       <div class="dn">${d}</div><div class="dots">${icons||""}${evs.some(e=>editOf(e).key)? '<span class="keymark">鍵</span>':""}</div>
-      ${evs.length? `<div class="cnt">${evs.length}件</div>`:""}</div>`;
+      ${evs.length? `<div class="cnt">${evs.length}件</div>`:(exs.length? `<div class="cnt">対象外</div>`:"")}</div>`;
   }
   // 翌月1,2
   for(const d of [1,2]) html+=`<div class="mcell dim"><div class="dn">${d}</div></div>`;
@@ -357,9 +381,10 @@ document.getElementById("totalHours").textContent = (totalMin/60)+"時間";
   const detail=document.getElementById("mdetail");
   function select(d, scroll=false){
     grid.querySelectorAll(".mcell").forEach(c=>c.classList.toggle("sel", +c.dataset.day===d));
-    const evs=byDay(d);
-    if(!evs.length){ detail.innerHTML=`<div class="dayhead">12月${d}日（${DOW[dowOf(d)]}）</div><div class="emptybox">この日はおやすみです</div>`; return; }
-    detail.innerHTML=`<div class="dayhead">12月${d}日（${DOW[dowOf(d)]}）の予定 ― ${evs.length}件</div>`+evs.map(e=>card(e,false)).join("");
+    const evs=byDay(d), exs=excludedByDay(d);
+    if(!evs.length && !exs.length){ detail.innerHTML=`<div class="dayhead">12月${d}日（${DOW[dowOf(d)]}）</div><div class="emptybox">この日はおやすみです</div>`; return; }
+    detail.innerHTML=`<div class="dayhead">12月${d}日（${DOW[dowOf(d)]}）の予定${evs.length? ` ― ${evs.length}件`:""}</div>`
+      +evs.map(e=>card(e,false)).join("")+exs.map(e=>excludedCard(e,false)).join("");
     if(scroll) detail.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
   grid.addEventListener("click",e=>{
@@ -390,10 +415,10 @@ let curWeek=0;
     let html=`<div class="dayhead">${wk.label} ― ${wk.sub}</div>`;
     let any=false;
     for(const d of wk.days){
-      const evs=byDay(d);
-      if(!evs.length) continue;
+      const evs=byDay(d), exs=excludedByDay(d);
+      if(!evs.length && !exs.length) continue;
       any=true;
-      html+=evs.map(e=>card(e)).join("");
+      html+=evs.map(e=>card(e)).join("")+exs.map(e=>excludedCard(e)).join("");
     }
     if(!any) html+=`<div class="emptybox">この週は予定がありません</div>`;
     body.innerHTML=html;
