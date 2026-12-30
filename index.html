@@ -140,6 +140,62 @@ nav button.on .ni{transform:scale(1.15)}
 .mbtn.danger{color:var(--red);border-color:#f3c2c7;background:#fff7f7;flex:.72}
 .mnote{margin-top:11px;font-size:11px;color:var(--mut);line-height:1.5}
 </style>
+<style id="karasaki-fx">
+/* Karasaki Progress デザイン適用（2026-12-30）: 見た目と演出のみ */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.7,.64,1);--amber:#d9a514}
+body{letter-spacing:.015em;background:linear-gradient(180deg,#e8eef7,#f4f7fb 260px);overflow-x:hidden}
+header{background:linear-gradient(135deg,rgba(6,18,40,.98),rgba(20,58,118,.96) 50%,rgba(31,95,214,.94));padding:9px 12px 8px;border-radius:0 0 16px 16px;box-shadow:0 14px 34px rgba(10,30,70,.35)}
+header::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.30) 47%,rgba(255,220,140,.25) 53%,transparent 66%);transform:translateX(-130%);animation:shine 3.8s var(--ease) infinite}
+@keyframes shine{0%,45%{transform:translateX(-130%)}80%,100%{transform:translateX(130%)}}
+.case{font-size:9.5px}
+h1{font-size:16px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+h1 .fx-ch{display:inline-block;animation:chIn .7s var(--spring) both;background:linear-gradient(180deg,#fff,#bcd6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .y .fx-ch{background:linear-gradient(180deg,#ffe082,#f5a623);-webkit-background-clip:text;background-clip:text}
+@keyframes chIn{from{opacity:0;transform:translateY(16px) rotateX(80deg) scale(.7)}to{opacity:1;transform:none}}
+.who{font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{margin-top:5px;gap:4px}
+.stat{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:2px 8px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.stat b{font-size:12px}
+.stat span{font-size:10px}
+.next{margin:9px 8px 0;border:1.5px solid rgba(217,165,20,.55);border-radius:16px;padding:10px 12px;box-shadow:0 18px 42px rgba(14,34,66,.18);animation:cardIn .65s var(--spring) both}
+.next .date{font-size:19px}.next .place{font-size:16px}.next .bigt{font-size:23px}
+main{padding:9px 8px 4px;perspective:1200px}
+h2.sec{font-size:14.5px;margin:2px 2px 7px}
+h2.sec::before{content:"";width:7px;height:17px;border-radius:4px;background:linear-gradient(180deg,#6aa6ff,#1f5fd6);box-shadow:0 4px 12px rgba(31,95,214,.5);flex:0 0 7px}
+.mgrid{gap:3px}
+.mcell{border:none;border-radius:12px;min-height:56px;box-shadow:0 2px 3px rgba(14,34,66,.05),0 10px 24px rgba(14,34,66,.08);transition:transform .22s var(--spring),background-color .18s ease}
+.mcell.dim{box-shadow:none}
+.mcell.sel{border:1.5px solid var(--amber);background:#fff8dc}
+.mcell.today{outline:1.5px solid var(--amber);outline-offset:-1.5px}
+.mdetail{margin-top:8px}
+.wsel{gap:4px;background:rgba(100,124,170,.24);border-radius:14px;padding:4px;backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6)}
+.wchip{border:none;background:transparent;border-radius:11px;min-height:48px;padding:6px 10px;font-size:12.5px}
+.wchip.on{background:linear-gradient(180deg,#fff,#e8f0fc);color:var(--navy);box-shadow:0 8px 22px rgba(14,34,66,.28);transform:translateY(-1px)}
+.wnav button{min-height:48px;border:none;border-radius:13px;box-shadow:0 3px 12px rgba(14,34,66,.13)}
+.ev{border:none;border-left:6px solid var(--blue);border-radius:16px;padding:10px 11px;margin-bottom:7px;background:rgba(255,255,255,.92);box-shadow:0 2px 3px rgba(14,34,66,.05),0 18px 42px rgba(14,34,66,.12);transform-style:preserve-3d}
+.ev.excluded{border:1.2px dashed #c3cede;border-left:6px solid #9aa7ba;background:#f2f4f8;box-shadow:none}
+.ev .note{background:#fff8dc;border:1px solid rgba(217,165,20,.45)}
+.dayhead{margin:11px 2px 6px}
+.ghead{border-radius:14px;padding:8px 11px;margin:12px 0 7px;box-shadow:0 12px 28px rgba(14,34,66,.16)}
+.ghead .cnt{display:inline-block;animation:cntFlip .8s var(--spring) both}
+@keyframes cntFlip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+.legend{border:none;border-radius:16px;box-shadow:0 18px 42px rgba(14,34,66,.12)}
+nav{background:rgba(255,255,255,.76);backdrop-filter:blur(26px) saturate(2);-webkit-backdrop-filter:blur(26px) saturate(2);border-top:1px solid rgba(60,80,120,.12);box-shadow:0 -14px 40px rgba(14,34,66,.18)}
+nav button{min-height:52px;padding:6px 1px 5px;border-radius:14px}
+nav button.on{background:linear-gradient(180deg,#fff,#e8f0fc);box-shadow:0 8px 22px rgba(14,34,66,.20)}
+button{transition:transform .22s var(--spring),background-color .18s ease,box-shadow .18s ease;position:relative;overflow:hidden}
+button:active{transform:scale(.94)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(31,95,214,.45);outline-offset:2px}
+.ripple{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(31,95,214,.35) 60%,transparent 70%);transform:scale(0);pointer-events:none;animation:rip .65s var(--ease) forwards}
+@keyframes rip{to{transform:scale(3);opacity:0}}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) rotateX(14deg) scale(.96)}to{opacity:1;transform:none}}
+.fx-in{animation:cardIn .65s var(--spring) both}
+.fx-confetti{position:fixed;width:9px;height:14px;z-index:999;pointer-events:none;border-radius:2px}
+.chip.me{background:linear-gradient(135deg,#4d8dff,#1f5fd6);box-shadow:0 6px 18px rgba(31,95,214,.45)}
+.mbox{border-radius:20px 20px 0 0}
+.mbtn{min-height:48px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 
@@ -569,6 +625,65 @@ document.getElementById("tabbar").addEventListener("click",e=>{
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id===b.dataset.v));
   window.scrollTo({top:0, behavior:"smooth"});
 });
+</script>
+
+<script>
+(function(){
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // タイトル一文字ずつ回転登場（.y の黄色は保持）
+  var h=document.querySelector('header h1');
+  if(h&&!reduced){var idx=0;
+    Array.prototype.slice.call(h.childNodes).forEach(function(node){
+      var text=node.textContent, frag=document.createDocumentFragment();
+      Array.prototype.forEach.call(text,function(ch){
+        var s=document.createElement('span');s.className='fx-ch';
+        s.textContent=(ch===' '?'\u00a0':ch);s.style.animationDelay=(idx++*45)+'ms';
+        frag.appendChild(s);});
+      if(node.nodeType===1){node.textContent='';node.appendChild(frag);}
+      else h.replaceChild(frag,node);});}
+  // ボタン波紋＋日付セル（予定あり）タップで紙吹雪42枚
+  document.addEventListener('click',function(e){
+    var cell=e.target.closest?e.target.closest('.mcell.has'):null;
+    if(cell&&!reduced) confetti(e.clientX,e.clientY);
+    var b=e.target.closest?e.target.closest('button'):null; if(!b||reduced) return;
+    var r=b.getBoundingClientRect(), d=Math.max(r.width,r.height);
+    var s=document.createElement('span');s.className='ripple';
+    s.style.width=s.style.height=d+'px';
+    s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
+    b.appendChild(s);setTimeout(function(){s.remove();},700);
+  },true);
+  function confetti(x,y){
+    var colors=['#1f5fd6','#f5a623','#17a05e','#7c4dff','#ff5aa0','#ffd66e'];
+    for(var i=0;i<42;i++){var p=document.createElement('div');p.className='fx-confetti';
+      p.style.background=colors[i%colors.length];p.style.left=x+'px';p.style.top=y+'px';
+      document.body.appendChild(p);
+      var a=Math.random()*Math.PI*2, v=90+Math.random()*220;
+      p.animate([
+        {transform:'translate(0,0) rotate(0deg)',opacity:1},
+        {transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v+260)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:0}
+      ],{duration:900+Math.random()*700,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=(function(el){return function(){el.remove();};})(p);}
+  }
+  // カードの3Dチルト（マウスのみ、対象外カードは除く）
+  document.addEventListener('pointermove',function(e){ if(e.pointerType!=='mouse'||reduced) return;
+    var c=e.target.closest?e.target.closest('.ev:not(.excluded)'):null; if(!c) return;
+    var r=c.getBoundingClientRect();
+    var dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5;
+    c.style.transform='rotateY('+(dx*7)+'deg) rotateX('+(-dy*7)+'deg) translateY(-2px)';
+  });
+  document.addEventListener('pointerout',function(e){
+    var c=e.target.closest?e.target.closest('.ev'):null; if(c) c.style.transform='';
+  });
+  // カード順番登場（遅延上限660ms）
+  function stagger(){
+    if(reduced) return;
+    var cards=document.querySelectorAll('main .ev, main .ghead, main .mcell.has');
+    cards.forEach(function(c,i){ if(i<30&&!c.classList.contains('fx-in')){
+      c.style.animationDelay=Math.min(i*55,660)+'ms';c.classList.add('fx-in');}});
+  }
+  var main=document.querySelector('main');
+  if(main){new MutationObserver(function(){requestAnimationFrame(stagger);}).observe(main,{childList:true,subtree:true});}
+  stagger();
+})();
 </script>
 
 <script>
